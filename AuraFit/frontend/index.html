@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A friendly place to build healthy habits, find simple workouts and celebrate your progress.">
+<title>AuraFit: Your Best Self Starts Here.</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/enhancements.css">
+<link rel="stylesheet" href="/chatbot.css">
+<link rel="stylesheet" href="/vendor/dashboard.css">
+</head>
+<body>
+<div id="auraLoadingScreen" class="aura-loading-screen" role="status" aria-live="polite"><div class="runner-track"><span class="runner-emoji" aria-hidden="true">🏃</span><span class="runner-shadow"></span></div><strong>Getting AuraFit ready</strong><span class="loading-subtitle">Just a moment — getting things moving…</span><div class="loading-progress"><span></span></div></div>
+
+<!-- ===== MEDICAL DISCLAIMER BANNER ===== -->
+<header class="app-header">
+<div class="brand"><svg width="38" height="36" viewBox="0 0 48 36"><path d="M2 20H12L20 5L26 31L33 14L36 20H46" fill="none" stroke="#ff602b" stroke-width="5" stroke-linejoin="round"/></svg>AuraFit</div>
+<nav class="tab-nav" aria-label="Sections"><button id="tabOverview" class="tab-btn" onclick="switchTab('overview')" aria-controls="panelOverview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</button><button id="tabWorkout" class="tab-btn" onclick="switchTab('workout')" aria-controls="panelWorkout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4M5 6v12M8 8v8M8 12h8M16 8v8M19 6v12M22 10v4"/></svg>Workouts</button><button id="tabNutrition" class="tab-btn" onclick="switchTab('nutrition')" aria-controls="panelNutrition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-6 4-4 11h4"/></svg>Nutrition</button><button id="tabProgress" class="tab-btn" onclick="switchTab('progress')" aria-controls="panelProgress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-6M10 20V8M16 20V4M22 20V11"/></svg>Progress</button><button id="tabProfile" class="tab-btn" onclick="switchTab('profile')" aria-controls="panelProfile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"/></svg>Profile</button></nav>
+<div class="header-actions"><button id="themeToggleBtn" class="btn btn-ghost" onclick="toggleTheme()">Theme</button><div id="authSection" class="auth-section"></div></div>
+</header>
+<!-- ===== AUTH MODAL ===== -->
+<div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-label="Authentication">
+  <div class="modal">
+    <div class="cover">
+        <b><svg width="42" height="32" viewBox="0 0 48 32"><path d="M1 18H12L20 3L26 29L33 12L36 18H47" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>AuraFit</b>
+        <div>Build your<br><em>momentum.</em></div>
+        <small>TRAINING　 /　 NUTRITION　 /　 PROGRESS</small>
+      </div>
+      <div class="modal-header">
+      <h2>Welcome to AuraFit</h2>
+
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab-btn active" onclick="switchAuthTab('signin')" id="authTabSignin">Sign In</button>
+      <button class="modal-tab-btn" onclick="switchAuthTab('register')" id="authTabRegister">Create an account</button>
+    </div>
+    <div class="modal-body">
+      <p class="photo-help" style="margin-bottom:14px;">Get a workout and meal plan tailored to you.</p>
+      <div role="alert" id="authError"></div>
+      <div class="modal-tab-content active" id="signinContent">
+        <form onsubmit="return handleSignIn(event)">
+          <div class="form-group">
+            <label class="form-label" for="signinEmail">Email address</label>
+            <input class="form-input" id="signinEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signinPassword">Password</label>
+            <input class="form-input" id="signinPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Sign in →</button>
+        </form>
+      </div>
+      <!-- Register Form -->
+      <div class="modal-tab-content" id="registerContent">
+        <form onsubmit="return handleRegister(event)">
+          <div class="form-group">
+            <label class="form-label" for="regName">Your name</label>
+            <input class="form-input" id="regName" type="text" placeholder="Your full name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email address</label>
+            <input class="form-input" id="regEmail" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="regPassword">Password</label>
+            <input class="form-input" id="regPassword" type="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%">Create account →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APPLICATION ===== -->
+<main class="app-main" role="main">
+  <div class="pageTitle"><div><small id="today"></small><h1 id="screenTitle">Your profile</h1></div><button class="btn btn-primary" id="checkIn" onclick="switchTab('progress')">＋ Check in</button></div>
+<section id="panelOverview" class="tab-panel">
+<div class="overviewGrid">
+<article class="training"><small>YOUR TRAINING PLAN</small>
+<h2 id="upNext">Your workout</h2><p id="sessionInfo"></p>
+<button class="btn btn-primary" id="launch" onclick="switchTab('workout')">View workouts →</button></article>
+<article class="rounds"><small>SET PROGRESS</small>
+<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50"/><circle id="arc" pathLength="100" cx="60" cy="60" r="50"/></svg>
+<strong id="setPercent">0%</strong><span id="roundInfo"></span></article>
+</div>
+<div class="habits"><div id="aura-react-root"></div>
+<button class="fuel" onclick="switchTab('nutrition')"><small>DAILY NUTRITION　 ↗</small><strong id="calGoal">Meal ideas</strong><div id="macroBars"></div><span id="macros"></span></button></div>
+<div class="dayHead"><h2>Training schedule</h2><button class="btn btn-ghost" onclick="switchTab('workout')">View plan →</button></div><div id="days"></div>
+</section>
+<!-- TAB 1: My details    -->
+  <!-- ============================== -->
+  <section class="tab-panel active" id="panelProfile" role="tabpanel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">About you</h2>
+          <p class="card-subtitle">A few details help us suggest activities that fit your life.</p>
+        </div>
+        <span class="badge badge-cyan">Profile</span>
+      </div>
+
+      <form id="profileForm" onsubmit="return saveProfile(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileAge">Age</label>
+            <input class="form-input" id="profileAge" type="number" min="14" max="80" placeholder="Enter your age" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileSex">Sex</label>
+            <select class="form-select" id="profileSex" required>
+              <option value="" selected disabled>Select biological sex</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileHeight">Height (cm)</label>
+            <input class="form-input" id="profileHeight" type="number" min="100" max="230" placeholder="Enter your height" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileWeight">Weight (kg)</label>
+            <input class="form-input" id="profileWeight" type="number" min="30" max="250" step="0.1" placeholder="Enter your weight" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileExperience">How new are you to exercise?</label>
+            <select class="form-select" id="profileExperience" required>
+              <option value="" selected disabled>Select experience level</option>
+              <option value="beginner">I’m just starting</option>
+              <option value="intermediate">I exercise sometimes</option>
+              <option value="advanced">I exercise often</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileGoal">What would you like to feel or improve?</label>
+            <select class="form-select" id="profileGoal" required>
+              <option value="" selected disabled>Select your goal</option>
+              <option value="recomposition">Feel fitter and stronger</option>
+              <option value="hypertrophy">Feel stronger</option>
+              <option value="strength">Move with more ease</option>
+              <option value="fat_loss">Feel lighter and healthier</option>
+              <option value="general">Feel healthier</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileDuration">How much time do you have?</label>
+            <select class="form-select" id="profileDuration" required>
+              <option value="" selected disabled>Select session duration</option>
+              <option value="30">30 Minutes</option>
+              <option value="45">45 Minutes</option>
+              <option value="60">60 Minutes</option>
+              <option value="90">90 Minutes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileDays">How many days suit you?</label>
+            <select class="form-select" id="profileDays" required>
+              <option value="" selected disabled>Select days per week</option>
+              <option value="3">3 Days / Week</option>
+              <option value="4">4 Days / Week</option>
+              <option value="5">5 Days / Week</option>
+              <option value="6">6 Days / Week</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="profileEquipment">Where would you like to move?</label>
+            <select class="form-select" id="profileEquipment" required>
+              <option value="" selected disabled>Select available equipment</option>
+              <option value="full_gym">At a fitness centre</option>
+              <option value="home_db">At home with weights</option>
+              <option value="bands">At home with bands</option>
+              <option value="bodyweight">At home, no equipment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileDiet">How do you usually eat?</label>
+            <select class="form-select" id="profileDiet" required>
+              <option value="" selected disabled>Select dietary preference</option>
+              <option value="high_protein">I eat a mix of foods</option>
+              <option value="vegetarian">Vegetarian</option>
+              <option value="vegan">Vegan</option>
+              <option value="pescatarian">Pescatarian</option>
+              <option value="keto">Keto</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-20">
+          <button type="submit" class="btn btn-primary btn-lg">💾 Save my details</button>
+        </div>
+      </form>
+    </div>
+  </section>
+<!-- ===================================== -->
+<!-- ============================== -->
+  <!-- TAB 3: Daily movement Routine      -->
+  <!-- ============================== -->
+  <section class="tab-panel" id="panelWorkout" role="tabpanel">
+      <details class="customize"><summary>Customize my plan · Photos and muscle focus</summary>
+      <section class="movement-photo-coach" aria-labelledby="photoCoachTitle">
+        <div class="photo-coach-heading"><span class="photo-coach-kicker">YOUR PERSONAL MOVEMENT CHECK-IN</span><h3 id="photoCoachTitle">A picture of where you are — and where you’d like to go ✨</h3><p>Share two clear, full-body photos. AuraFit will compare visible body positions and suggest a gentle movement routine to help you work towards your personal goal.</p></div>
+        <div class="photo-coach-grid">
+          <div class="photo-upload-card" id="currentPhysiqueContainer">
+            <div class="photo-upload-top"><span>01 · TODAY</span><span>📷</span></div>
+            <h4>Your current photo</h4><p>Stand naturally and wear comfortable clothing.</p>
+            <label class="movement-photo-drop" for="currentPhotoInput"><img id="currentPhotoPreview" alt="Preview of your current photo" hidden><span class="photo-placeholder">＋<strong>Add your photo</strong><small>JPG, PNG or WebP · up to 10 MB</small></span></label>
+            <input id="currentPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="previewPhysiquePhoto('current',this)">
+          </div>
+          <div class="photo-upload-card" id="targetPhysiqueContainer">
+            <div class="photo-upload-top"><span>02 · YOUR GOAL</span><span>🌱</span></div>
+            <h4>Your target photo</h4><p>Choose a reference that represents your own goal.</p>
+            <label class="movement-photo-drop" for="targetPhotoInput"><img id="targetPhotoPreview" alt="Preview of your target photo" hidden><span class="photo-placeholder">＋<strong>Add your target photo</strong><small>JPG, PNG or WebP · up to 10 MB</small></span></label>
+            <input id="targetPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="previewPhysiquePhoto('target',this)">
+          </div>
+        </div>
+        <div class="photo-coach-actions"><button class="btn btn-primary" type="button" onclick="runPhysiqueAnalysis()">✨ Scan photos & show my movement plan</button><span>Private check-in · Photos are scanned in your browser and are never uploaded</span></div>
+        <div id="analysisResults" class="movement-analysis-results hidden" aria-live="polite"></div>
+      </section>
+      <section class="card muscle-planner" aria-labelledby="musclePlannerTitle">
+        <div class="card-header"><div><h3 class="card-title" id="musclePlannerTitle">🎯 Build your muscle focus</h3>
+          <p class="card-subtitle">Drag the muscle groups you want to prioritise. You can also tap a group to add it.</p></div><span class="badge badge-violet">Your choice</span></div>
+        <div class="muscle-planner-grid">
+          <div><h4>Available muscle groups</h4><div id="muscleSource" class="muscle-chip-list">
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="chest">Chest</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="shoulders">Shoulders</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="back">Back</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="biceps">Biceps</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="triceps">Triceps</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="forearms">Forearms</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="core">Core</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="glutes">Glutes</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="quadriceps">Quadriceps</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="hamstrings">Hamstrings</button>
+            <button type="button" class="muscle-chip" draggable="true" data-muscle="calves">Calves</button>
+          </div></div>
+          <div class="muscle-drop-columns">
+            <div class="muscle-dropzone" id="musclePriorityZone" data-zone="priority" ondragover="allowMuscleDrop(event)" ondrop="dropMuscle(event,'priority')"><h4>⭐ Prioritise</h4><p>Drop groups to give them more training attention.</p><div id="musclePriorityList" class="muscle-selected-list"></div></div>
+            <div class="muscle-dropzone" id="muscleMaintainZone" data-zone="maintain" ondragover="allowMuscleDrop(event)" ondrop="dropMuscle(event,'maintain')"><h4>🌿 Maintain</h4><p>Keep these groups in your balanced routine.</p><div id="muscleMaintainList" class="muscle-selected-list"></div></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="saveMuscleFocus()">Save my muscle focus</button>
+        <div id="muscleFocusSummary" class="muscle-focus-summary" aria-live="polite">Choose the areas you would like to focus on.</div>
+        <p class="photo-help">Focus percentages describe how you allocate your workout emphasis. They do not predict muscle growth, muscle size or how your body will change.</p>
+      </section>
+      </details>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🏋️ Movement ideas made for you</h2>
+          <p class="card-subtitle">Simple activities based on your time, comfort and available space</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-emerald">Movement ideas</span>
+          <button class="btn btn-sm btn-outline-cyan" onclick="generateWorkout()">🔄 Show new ideas</button>
+          <button class="btn btn-sm btn-ghost" onclick="window.print()">🖨️ Print</button>
+        </div>
+      </div>
+      <div id="workoutContent"></div>
+
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- TAB 4: Food ideas             -->
+  <!-- ============================== -->
+  <section class="tab-panel" id="panelNutrition" role="tabpanel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🥗 Personalized food ideas</h2>
+          <p class="card-subtitle">Everyday food guidance based on your details</p>
+        </div>
+        <span class="badge badge-amber">Food ideas</span>
+      </div>
+
+      <section class="card grocery-card" aria-labelledby="groceryTitle">
+        <div class="card-header"><div><h3 class="card-title" id="groceryTitle">🧺 Your weekly or monthly groceries</h3>
+          <p class="card-subtitle">Enter what is already in your kitchen. AuraFit will suggest meals using these ingredients.</p></div>
+          <span class="badge badge-emerald">Your pantry</span></div>
+        <form id="pantryItemForm" class="pantry-entry-form" onsubmit="addPantryItem(event)">
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="pantryName">Food / grocery item</label><input class="form-input" id="pantryName" placeholder="e.g. rice, dal, eggs, spinach" required maxlength="80"></div>
+            <div class="form-group"><label class="form-label" for="pantryQuantity">Quantity</label><input class="form-input" id="pantryQuantity" type="number" min="0.1" step="0.1" value="1" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="pantryUnit">Unit</label><select class="form-select" id="pantryUnit"><option>kg</option><option>g</option><option>litre</option><option>ml</option><option>pieces</option><option>packets</option><option>cups</option></select></div>
+            <div class="form-group"><label class="form-label" for="pantryPeriod">Stock planned for</label><select class="form-select" id="pantryPeriod"><option value="week">This week</option><option value="month">This month</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label" for="pantryCategory">Category</label><select class="form-select" id="pantryCategory"><option value="protein">Protein</option><option value="vegetable">Vegetables</option><option value="fruit">Fruits</option><option value="grain">Grains & pulses</option><option value="dairy">Dairy</option><option value="other">Other</option></select></div>
+          <button class="btn btn-primary" type="submit">＋ Add grocery</button>
+        </form>
+        <div id="pantryItemsList" class="pantry-items-list"><p class="empty-state">Your grocery list will appear here.</p></div>
+        <div class="pantry-actions"><button class="btn btn-accent" type="button" onclick="savePantryAndBuildPlan()">Save groceries & build my meal plan</button><span id="pantryStatus" class="photo-help" aria-live="polite"></span></div>
+      </section>
+      <section class="card diet-recovery-card" aria-labelledby="dietRecoveryTitle">
+        <div class="card-header"><div><h3 class="card-title" id="dietRecoveryTitle">💚 Had an off-plan meal?</h3>
+          <p class="card-subtitle">No guilt and no punishment. Tell AuraFit what happened and get a gentle way back to your routine.</p></div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="dietBreakReason">What happened?</label><select class="form-select" id="dietBreakReason"><option value="missed_meal">I missed a planned meal</option><option value="ate_out">I ate outside my plan</option><option value="extra_snack">I had an extra snack</option><option value="unplanned_meal">I had an unplanned meal</option><option value="low_energy">I feel low on energy</option></select></div>
+          <div class="form-group"><label class="form-label" for="dietBreakEnergy">How is your energy?</label><select class="form-select" id="dietBreakEnergy"><option value="normal">About normal</option><option value="low">Low — I need an easier day</option><option value="high">Good</option></select></div>
+        </div>
+        <button class="btn btn-outline-cyan" type="button" onclick="getDietRecovery()">Suggest my next step</button>
+        <div id="dietRecoveryResult" class="diet-recovery-result" aria-live="polite"></div>
+      </section>
+      <div class="grid-3 mb-16" id="macroSummary">
+        <div class="metric-card">
+          <div class="metric-value" id="tdeeValue">2,680</div>
+          <div class="metric-label">Estimated daily energy</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="proteinValue">182g</div>
+          <div class="metric-label">Estimated protein</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="carbsFatValue">310g / 72g</div>
+          <div class="metric-label">Carbs / Healthy Fats</div>
+        </div>
+      </div>
+
+      <div id="mealPlanContent"></div>
+    </div>
+  </section>
+
+  <!-- ============================== -->
+  <!-- TAB 5: My progress Tracking        -->
+  <!-- ============================== -->
+  <section class="tab-panel" id="panelProgress" role="tabpanel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📈 My progress check-in</h2>
+          <p class="card-subtitle">Log updated measurements and track adaptive feedback</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportAuraCSV()">⬇️ Export data CSV</button>
+          <span class="badge badge-emerald">Progress</span>
+        </div>
+      </div>
+
+      <form id="progressForm" onsubmit="logProgress(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="progWeight">Current Weight (kg)</label>
+            <input class="form-input" id="progWeight" type="number" step="0.1" placeholder="Enter weight" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="progWaist">Waist (cm)</label>
+            <input class="form-input" id="progWaist" type="number" step="0.1" placeholder="Enter waist" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="progChest">Chest (cm)</label>
+            <input class="form-input" id="progChest" type="number" step="0.1" placeholder="Enter chest" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="progArm">Arm (cm)</label>
+            <input class="form-input" id="progArm" type="number" step="0.1" placeholder="Enter arm" required>
+          </div>
+        </div>
+
+        <div class="form-group progress-photo-group">
+          <label class="form-label" for="progressPhotoInput">📷 Current My progress Photo (optional)</label>
+          <p class="photo-help">Add a photo whenever you like. For a fair comparison, stand naturally, face the camera, keep the camera at the same height and use similar lighting.</p>
+          <label class="progress-photo-dropzone" id="progressPhotoDropzone" for="progressPhotoInput" tabindex="0" role="button" aria-label="Upload current progress photo"
+                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('progressPhotoInput').click()}"
+                 ondragover="handleProgressPhotoDragOver(event)" ondragleave="handleProgressPhotoDragLeave(event)" ondrop="handleProgressPhotoDrop(event)">
+            <img id="progressPhotoPreview" class="progress-photo-preview" alt="My progress photo preview" hidden>
+            <span id="progressPhotoPlaceholder" class="progress-photo-placeholder">＋<strong>Click to upload your current photo</strong><small>or drag and drop · JPG, PNG, WebP · max 10 MB</small></span>
+          </label>
+          <input id="progressPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden onchange="handleProgressPhotoUpload(this)">
+          <button type="button" class="btn btn-sm btn-ghost" id="removeProgressPhotoBtn" onclick="removeProgressPhoto()" hidden>Remove photo</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="progAdherence">How did this week go?</label>
+          <select class="form-select" id="progAdherence" required>
+            <option value="" selected disabled>Select adherence</option>
+            <option value="excellent">Really well</option>
+            <option value="good">Pretty well</option>
+            <option value="moderate">Some days</option>
+            <option value="poor">Poor (&lt;50%)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-accent btn-lg">📊 Save today’s check-in</button>
+      </form>
+    </div>
+
+    <!-- Photo-based progress history -->
+    <div class="card" id="progressPhotoHistoryCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🖼️ Your photo timeline</h2>
+          <p class="card-subtitle">Compare your check-in photos over time</p>
+        </div>
+      </div>
+      <div id="progressPhotoHistory" class="progress-photo-history">
+        <p class="empty-state">Your uploaded progress photos will appear here after your first photo check-in.</p>
+      </div>
+      <p class="photo-help">Your photos are saved to your AuraFit account. They help you look back over time; they do not measure body fat, muscle size or health.</p>
+    </div>
+
+    <!-- My progress Chart -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">📊 Your progress over time</h2>
+      </div>
+      <div class="svg-chart-container">
+        <svg id="progressChart" width="100%" height="280" viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+  </section>
+
+</main><div class="disclaimer-banner" role="note">
+  <span class="disclaimer-icon">⚕️</span>
+  <strong>Medical Disclaimer:</strong> This tracker gives fitness tips and automated analytics, but it does not replace advice from doctors, certified trainers, or registered dietitians.
+</div>
+
+
+
+<!-- Friendly website + movement help chatbot -->
+<section id="auraChat" class="aura-chat" aria-label="AuraFit help chat">
+  <button id="auraChatLauncher" class="aura-chat-launcher" type="button" aria-label="Open AuraFit chat">
+    <span class="chat-launcher-icon">☻</span><span class="chat-launcher-label">Ask AuraFit</span><span class="chat-online-dot"></span>
+  </button>
+  <div id="auraChatPanel" class="aura-chat-panel" hidden>
+    <header class="aura-chat-header">
+      <div class="aura-chat-avatar">A</div>
+      <div class="aura-chat-heading"><strong>Your AuraFit buddy</strong><small><span class="chat-status-dot"></span> Here to help · Website & everyday fitness</small></div>
+      <button id="auraChatClose" class="aura-chat-close" type="button" aria-label="Close chat">×</button>
+    </header>
+    <div id="auraChatMessages" class="aura-chat-messages" aria-live="polite">
+      <div class="aura-chat-message bot"><span class="chat-message-avatar">A</span><div class="chat-bubble"><strong>Hey there! 👋</strong><br>I'm your AuraFit buddy. Ask me how to use the website, how to get started with movement, or how to keep a comfortable body position. No complicated words — we'll take it one step at a time.</div></div>
+    </div>
+    <div class="aura-chat-suggestions">
+      <button type="button" data-chat-suggestion="How do I use the website?">Using the website</button>
+      <button type="button" data-chat-suggestion="I'm new to exercise. How should I start?">I'm just starting</button>
+      <button type="button" data-chat-suggestion="Can you explain a comfortable posture for a movement?">Explain body position</button>
+    </div>
+    <form id="auraChatForm" class="aura-chat-form">
+      <label class="sr-only" for="auraChatInput">Type your question</label>
+      <input id="auraChatInput" type="text" maxlength="1500" placeholder="Ask me anything…" autocomplete="off" required>
+      <button id="auraChatSend" type="submit" aria-label="Send message">➤</button>
+    </form>
+    <p class="aura-chat-disclaimer">Friendly general guidance, not medical advice. Pause if something hurts.</p>
+  </div>
+</section>
+
+
+<!-- ===== JAVASCRIPT ===== -->
+<script src="/app.js" defer></script>
+<script crossorigin src="/vendor/react/react.production.min.js"></script>
+<script crossorigin src="/vendor/react/react-dom.production.min.js"></script>
+<script src="/react-widgets.js" defer></script>
+<script src="/api-client.js" defer></script>
+<script src="/pose-analysis.js" defer></script>
+<script src="/features.js" defer></script>
+<script src="/chatbot.js" defer></script>
+<div id="notice" role="status"></div>
+<dialog id="coach" aria-labelledby="exercise">
+  <button class="btn btn-ghost" id="exitCoach">Save &amp; close ×</button>
+  <strong id="phase"></strong>
+  <progress id="setsDone"></progress>
+  <div aria-live="polite"><h2 id="exercise"></h2><p id="dose"></p></div>
+  <output aria-live="off" id="clock"></output>
+  <p id="cue"></p>
+  <button class="btn btn-primary btn-lg" id="advance"></button>
+  <button class="btn btn-ghost" id="backSet">Undo set</button>
+</dialog>
+<script src="/vendor/live.js" defer></script>
+</body>
+</html>

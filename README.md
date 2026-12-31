@@ -145,7 +145,7 @@ Add the following configuration:
 
 ```env
 AURAFIT_SECRET_KEY=your_secure_random_secret_key
-GEMINI_API_KEY=
+GEMINI_API_KEY=AQ.Ab8RN6LAfJEGeflHz2m6enra4sqLj4zqL7Ljp9ZzRT-tBO5yTg
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
